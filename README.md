@@ -2,6 +2,12 @@
 
 A full-stack notification scheduling service supporting immediate and delayed `EMAIL` / `SMS` delivery, automatic channel fallback, atomic cancel/reschedule operations, and live BullMQ queue monitoring.
 
+## Live Deployment (Railway)
+
+- **Frontend App:** https://client-production-df5b9a95.up.railway.app
+- **Backend API:** https://api-production-6f5336a0.up.railway.app
+- **API Health Check:** https://api-production-6f5336a0.up.railway.app/api/health
+
 ## Tech Stack
 
 - **Frontend:** React, TypeScript, Vite, TanStack Query, Axios, Tailwind CSS
