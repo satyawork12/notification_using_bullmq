@@ -1,0 +1,57 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+enum Channel {
+  EMAIL
+  SMS
+}
+
+enum NotificationStatus {
+  SCHEDULED
+  PROCESSING
+  DELIVERED
+  FAILED
+  CANCELLED
+}
+
+enum AttemptStatus {
+  SUCCESS
+  FAILED
+}
+
+model Notification {
+  id              Int                @id @default(autoincrement())
+  recipient       String
+  message         String             @db.Text
+  primaryChannel  Channel            @map("primary_channel")
+  fallbackChannel Channel?           @map("fallback_channel")
+  status          NotificationStatus @default(SCHEDULED)
+  scheduledAt     DateTime           @map("scheduled_at")
+  createdAt       DateTime           @default(now()) @map("created_at")
+  updatedAt       DateTime           @updatedAt @map("updated_at")
+  attempts        DeliveryAttempt[]
+
+  @@index([status, scheduledAt])
+  @@map("notifications")
+}
+
+model DeliveryAttempt {
+  id             Int           @id @default(autoincrement())
+  notificationId Int           @map("notification_id")
+  channel        Channel
+  attemptNumber  Int           @map("attempt_number")
+  status         AttemptStatus
+  latencyMs      Int           @map("latency_ms")
+  errorMessage   String?       @map("error_message") @db.Text
+  createdAt      DateTime      @default(now()) @map("created_at")
+  notification   Notification  @relation(fields: [notificationId], references: [id], onDelete: Cascade)
+
+  @@index([notificationId])
+  @@map("delivery_attempts")
+}
